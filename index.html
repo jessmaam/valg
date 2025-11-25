@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <title>Vælg din egen handling bog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #d4d4d4;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .book-wrapper {
+      background: #b5a58b;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      position: relative;
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    .book {
+      background: #f4ecd8;
+      border-radius: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      overflow: hidden;
+      min-height: 420px;
+      border: 1px solid #c9bda7;
+      position: relative;
+    }
+
+    .page {
+      padding: 24px 28px 40px;
+      position: relative;
+    }
+
+    .page + .page {
+      border-left: 1px solid rgba(0,0,0,0.08);
+      box-shadow: inset 4px 0 6px -4px rgba(0,0,0,0.2);
+    }
+
+    .page-title {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+
+    .book-title {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+      color: #666;
+    }
+
+    .section-id {
+      font-size: 0.9rem;
+      color: #777;
+      margin-bottom: 12px;
+    }
+
+    .page-text {
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: #333;
+      white-space: pre-line;
+    }
+
+    .meta-heading {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin: 10px 0 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #444;
+    }
+
+    .from-list {
+      font-size: 0.9rem;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .choices-list {
+      list-style: none;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #c9bda7;
+      background: #f7f0e1;
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.1s ease;
+    }
+
+    .choice-btn:hover {
+      background: #fff8ea;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      transform: translateY(-1px);
+    }
+
+    .choice-target {
+      font-size: 0.8rem;
+      color: #555;
+      margin-left: 8px;
+      white-space: nowrap;
+    }
+
+    .choice-tag {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid #b8ac96;
+      background: #f4ecd8;
+      margin-left: 8px;
+    }
+
+    .no-choices {
+      font-size: 0.9rem;
+      color: #555;
+      font-style: italic;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding: 6px 4px 0;
+      font-size: 0.9rem;
+      color: #333;
+    }
+
+    .controls-left,
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      border-radius: 999px;
+      border: 1px solid #c1b49b;
+      background: #f4ecd8;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .page-number {
+      font-size: 0.85rem;
+      color: #444;
+    }
+
+    .info-pill {
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #c1b49b;
+      background: #f7f0e1;
+    }
+
+    @media (max-width: 850px) {
+      .book {
+        grid-template-columns: 1fr;
+      }
+      .page + .page {
+        border-left: none;
+        box-shadow: inset 0 4px 6px -4px rgba(0,0,0,0.2);
+        border-top: 1px solid rgba(0,0,0,0.08);
+      }
+      .page {
+        padding: 20px 18px 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="book-wrapper">
+    <div class="book">
+      <!-- Venstre side – selve historien -->
+      <div class="page" id="leftPage">
+        <div class="book-title" id="bookTitle">Den hemmelige skov</div>
+        <div class="section-id" id="sectionIdLabel"></div>
+        <h1 class="page-title" id="sectionTitle"></h1>
+        <div class="page-text" id="sectionText"></div>
+      </div>
+
+      <!-- Højre side – valg + info -->
+      <div class="page" id="rightPage">
+        <h2 class="meta-heading">Mulige forrige afsnit</h2>
+        <div class="from-list" id="fromList"></div>
+
+        <h2 class="meta-heading">Valg fra dette afsnit</h2>
+        <ul class="choices-list" id="choicesList"></ul>
+
+        <div id="noChoicesMessage" class="no-choices" style="display:none;">
+          Dette er en blindgyde – her slutter historien, med mindre du går tilbage.
+        </div>
+      </div>
+    </div>
+
+    <!-- Kontrol-linje i bunden -->
+    <div class="controls">
+      <div class="controls-left">
+        <button class="nav-btn" id="backButton">◀ Tilbage</button>
+        <span class="info-pill" id="historyInfo">Historik: start</span>
+      </div>
+      <div class="controls-right">
+        <span class="page-number" id="pageNumberLabel">Afsnit: 1</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Enkel test-historie med metadata
+    const story = {
+      "1": {
+        id: "1",
+        title: "Kapitel 1: En stille morgen",
+        text:
+          "Du sidder ved køkkenbordet og kigger ud på skoven bag huset.\n" +
+          "Solen er knap stået op, og duggen glimter i græsset.\n\n" +
+          "Du har hele dagen foran dig og ingen planer. Måske er det i dag, du endelig går på opdagelse?",
+        from: [],
+        choices: [
+          {
+            text: "Du tager jakke på og går mod skoven.",
+            target: "2",
+            type: "forward"
+          },
+          {
+            text: "Du bliver hjemme og sætter dig med en bog.",
+            target: "3",
+            type: "deadend"
+          }
+        ]
+      },
+      "2": {
+        id: "2",
+        title: "Kapitel 2: Stien ind i mørket",
+        text:
+          "Skoven virker tættere, end du husker den.\n" +
+          "Grenene flettes sammen over dit hoved, og lyden af byen forsvinder bag dig.\n\n" +
+          "Lidt længere fremme deler stien sig i to.",
+        from: ["1"],
+        choices: [
+          {
+            text: "Du tager den smalle sti til venstre.",
+            target: "4",
+            type: "forward"
+          },
+          {
+            text: "Du vender om og går tilbage mod huset.",
+            target: "1",
+            type: "back"
+          }
+        ]
+      },
+      "3": {
+        id: "3",
+        title: "Kapitel 3: En rolig formiddag",
+        text:
+          "Du laver en kop te og finder din yndlingsbog frem.\n" +
+          "Timerne flyver afsted, mens du læser.\n\n" +
+          "Historien i bogen er god, men du kan ikke lade være med at tænke på skoven.",
+        from: ["1"],
+        choices: [] // blindgyde
+      },
+      "4": {
+        id: "4",
+        title: "Kapitel 4: Den skjulte lysning",
+        text:
+          "Den smalle sti snor sig mellem træerne og ender i en lysning.\n" +
+          "Midt i lysningen står en gammel sten med mærkelige tegn.\n\n" +
+          "Du føler, at dit valg her kan ændre resten af historien.",
+        from: ["2"],
+        choices: [
+          {
+            text: "Du rører ved stenen og hvisker dit navn.",
+            target: "5",
+            type: "forward"
+          },
+          {
+            text: "Du bliver nervøs og skynder dig tilbage ad stien.",
+            target: "2",
+            type: "back"
+          }
+        ]
+      },
+      "5": {
+        id: "5",
+        title: "Kapitel 5: Noget vågner",
+        text:
+          "Stenen bliver varm under din hånd, og skoven bliver helt stille.\n" +
+          "Et svagt lys begynder at gløde i rillerne på stenen.\n\n" +
+          "Du ved, at der ikke er nogen vej tilbage til den helt almindelige hverdag nu.",
+        from: ["4"],
+        choices: [] // bevidst blindgyde i test-historien
+      }
+    };
+
+    const bookTitleEl = document.getElementById("bookTitle");
+    const sectionIdLabelEl = document.getElementById("sectionIdLabel");
+    const sectionTitleEl = document.getElementById("sectionTitle");
+    const sectionTextEl = document.getElementById("sectionText");
+    const fromListEl = document.getElementById("fromList");
+    const choicesListEl = document.getElementById("choicesList");
+    const noChoicesMessageEl = document.getElementById("noChoicesMessage");
+    const backButtonEl = document.getElementById("backButton");
+    const pageNumberLabelEl = document.getElementById("pageNumberLabel");
+    const historyInfoEl = document.getElementById("historyInfo");
+
+    let currentId = "1";
+    const historyStack = ["1"];
+
+    function renderSection(id) {
+      const node = story[id];
+      if (!node) return;
+
+      currentId = id;
+
+      // Venstre side (historien)
+      sectionIdLabelEl.textContent = "Afsnit " + node.id;
+      sectionTitleEl.textContent = node.title || "";
+      sectionTextEl.textContent = node.text || "";
+
+      // Højre side – fra hvilke afsnit kan man komme hertil
+      if (node.from && node.from.length > 0) {
+        const list = node.from.map(fid => "afsnit " + fid).join(", ");
+        fromListEl.textContent = "Man kan komme til dette afsnit fra: " + list + ".";
+      } else {
+        fromListEl.textContent = "Dette afsnit er starten på historien.";
+      }
+
+      // Valg fra dette afsnit
+      choicesListEl.innerHTML = "";
+      if (node.choices && node.choices.length > 0) {
+        noChoicesMessageEl.style.display = "none";
+
+        node.choices.forEach(choice => {
+          const li = document.createElement("li");
+
+          const btn = document.createElement("button");
+          btn.className = "choice-btn";
+
+          const spanText = document.createElement("span");
+          spanText.textContent = choice.text;
+
+          const rightWrapper = document.createElement("span");
+          rightWrapper.style.display = "flex";
+          rightWrapper.style.alignItems = "center";
+
+          const targetSpan = document.createElement("span");
+          targetSpan.className = "choice-target";
+          targetSpan.textContent = "→ afsnit " + choice.target;
+
+          rightWrapper.appendChild(targetSpan);
+
+          if (choice.type) {
+            const tag = document.createElement("span");
+            tag.className = "choice-tag";
+
+            if (choice.type === "deadend") {
+              tag.textContent = "BLINDGYDE";
+            } else if (choice.type === "back") {
+              tag.textContent = "TILBAGE";
+            } else if (choice.type === "forward") {
+              tag.textContent = "FREM";
+            } else {
+              tag.textContent = choice.type.toUpperCase();
+            }
+
+            rightWrapper.appendChild(tag);
+          }
+
+          btn.appendChild(spanText);
+          btn.appendChild(rightWrapper);
+
+          btn.addEventListener("click", () => {
+            goToSection(choice.target);
+          });
+
+          li.appendChild(btn);
+          choicesListEl.appendChild(li);
+        });
+      } else {
+        noChoicesMessageEl.style.display = "block";
+      }
+
+      // Side-/afsnitsnummer
+      pageNumberLabelEl.textContent = "Afsnit: " + node.id;
+
+      // Historik-visning
+      historyInfoEl.textContent = "Historik: " + historyStack.join(" → ");
+
+      // Tilbage-knap
+      backButtonEl.disabled = historyStack.length <= 1;
+    }
+
+    function goToSection(id) {
+      if (!story[id]) return;
+      historyStack.push(id);
+      renderSection(id);
+    }
+
+    backButtonEl.addEventListener("click", () => {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        const previousId = historyStack[historyStack.length - 1];
+        renderSection(previousId);
+      }
+    });
+
+    // Start
+    renderSection(currentId);
+  </script>
+</body>
+</html>
