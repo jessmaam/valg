@@ -1,450 +1,1367 @@
 <!DOCTYPE html>
 <html lang="da">
 <head>
-  <meta charset="UTF-8">
-  <title>Vælg din egen handling bog</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <title>Vælg-din-egen-vej Editor</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; }
+    html, body {
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      height: 100%;
     }
-
     body {
-      background: #d4d4d4;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .book-wrapper {
-      background: #b5a58b;
-      padding: 16px;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-      position: relative;
-      max-width: 1100px;
-      width: 100%;
-    }
-
-    .book {
-      background: #f4ecd8;
-      border-radius: 8px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0;
-      overflow: hidden;
-      min-height: 420px;
-      border: 1px solid #c9bda7;
-      position: relative;
-    }
-
-    .page {
-      padding: 24px 28px 40px;
-      position: relative;
-    }
-
-    .page + .page {
-      border-left: 1px solid rgba(0,0,0,0.08);
-      box-shadow: inset 4px 0 6px -4px rgba(0,0,0,0.2);
-    }
-
-    .page-title {
-      font-size: 1.4rem;
-      margin-bottom: 10px;
-    }
-
-    .book-title {
-      font-size: 1.1rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 4px;
-      color: #666;
-    }
-
-    .section-id {
-      font-size: 0.9rem;
-      color: #777;
-      margin-bottom: 12px;
-    }
-
-    .page-text {
-      font-size: 0.98rem;
-      line-height: 1.5;
-      color: #333;
-      white-space: pre-line;
-    }
-
-    .meta-heading {
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin: 10px 0 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #444;
-    }
-
-    .from-list {
-      font-size: 0.9rem;
-      color: #333;
-      margin-bottom: 10px;
-    }
-
-    .choices-list {
-      list-style: none;
-      margin-top: 6px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      background: #020617;
+      color: #e5e7eb;
     }
 
-    .choice-btn {
-      width: 100%;
-      text-align: left;
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: 1px solid #c9bda7;
-      background: #f7f0e1;
-      cursor: pointer;
-      font-size: 0.95rem;
+    header {
+      padding: 0.6rem 1rem;
+      background: #141722;
+      color: #fff;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.1s ease;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #111827;
     }
-
-    .choice-btn:hover {
-      background: #fff8ea;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-      transform: translateY(-1px);
+    header input[type="text"] {
+      padding: 0.35rem 0.5rem;
+      font-size: 0.95rem;
+      min-width: 260px;
+      border-radius: 4px;
+      border: 1px solid #444;
+      background: #0f1118;
+      color: #fff;
     }
-
-    .choice-target {
-      font-size: 0.8rem;
-      color: #555;
-      margin-left: 8px;
+    header button {
+      padding: 0.35rem 0.8rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border-radius: 999px;
+      border: none;
+      background: #3b82f6;
+      color: #fff;
       white-space: nowrap;
     }
-
-    .choice-tag {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 2px 6px;
-      border-radius: 999px;
-      border: 1px solid #b8ac96;
-      background: #f4ecd8;
-      margin-left: 8px;
+    header button:hover {
+      background: #2563eb;
     }
 
-    .no-choices {
-      font-size: 0.9rem;
-      color: #555;
-      font-style: italic;
+    main {
+      flex: 1;
+      display: flex;
+      min-height: 0;
     }
 
-    .controls {
+    #mapPanel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 0.6rem;
+      gap: 0.4rem;
+      background: #020617;
+    }
+
+    #mapHeader {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 8px;
-      padding: 6px 4px 0;
-      font-size: 0.9rem;
-      color: #333;
+      gap: 0.5rem;
     }
-
-    .controls-left,
-    .controls-right {
+    #mapHeader h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #9ca3af;
+    }
+    .mapHeader-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 0.5rem;
     }
-
-    .nav-btn {
+    #mapHeader button {
+      padding: 0.25rem 0.7rem;
+      font-size: 0.8rem;
       border-radius: 999px;
-      border: 1px solid #c1b49b;
-      background: #f4ecd8;
-      padding: 4px 10px;
-      font-size: 0.85rem;
+      border: 1px solid #4b5563;
+      background: #111827;
+      color: #e5e7eb;
       cursor: pointer;
     }
-
-    .nav-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    #mapHeader button:hover {
+      background: #1f2937;
     }
 
-    .page-number {
-      font-size: 0.85rem;
-      color: #444;
+    #zoomControls {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      color: #9ca3af;
     }
-
-    .info-pill {
-      font-size: 0.8rem;
-      padding: 2px 8px;
+    #zoomControls button {
+      padding: 0.15rem 0.5rem;
+      font-size: 0.75rem;
       border-radius: 999px;
-      border: 1px solid #c1b49b;
-      background: #f7f0e1;
+      border: 1px solid #4b5563;
+      background: #111827;
+      color: #e5e7eb;
+      cursor: pointer;
+    }
+    #zoomControls button:hover {
+      background: #1f2937;
     }
 
-    @media (max-width: 850px) {
-      .book {
-        grid-template-columns: 1fr;
-      }
-      .page + .page {
-        border-left: none;
-        box-shadow: inset 0 4px 6px -4px rgba(0,0,0,0.2);
-        border-top: 1px solid rgba(0,0,0,0.08);
-      }
-      .page {
-        padding: 20px 18px 32px;
+    #mapContainer {
+      position: relative;
+      flex: 1;
+      border-radius: 8px;
+      background-image:
+        linear-gradient(#111827 1px, transparent 1px),
+        linear-gradient(90deg, #111827 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-color: #020617;
+      overflow: auto;
+      border: 1px solid #111827;
+    }
+
+    #mapInner {
+      position: relative;
+      width: 4000px;
+      height: 3000px;
+      transform-origin: 0 0;
+    }
+
+    #columnLabels {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 20px;
+      pointer-events: none;
+      font-size: 10px;
+      color: #6b7280;
+      display: flex;
+    }
+    .column-label {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      padding: 0 4px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid #1f2937;
+    }
+
+    #mapSvg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    #nodesLayer {
+      position: absolute;
+      inset: 20px 0 0 0;
+      padding-top: 20px;
+    }
+
+    .node {
+      position: absolute;
+      width: 210px;
+      border-radius: 10px;
+      border: 2px solid #4b5563;
+      background: #020617;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      overflow: hidden;
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+    .node.active {
+      box-shadow: 0 0 0 2px #3b82f655, 0 18px 25px rgba(15,23,42,0.9);
+    }
+    .node.waitTargetSource {
+      box-shadow: 0 0 0 2px #22c55e55, 0 18px 25px rgba(22,163,74,0.45);
+    }
+    .node.collapsed .node-body,
+    .node.collapsed .node-choices {
+      display: none;
+    }
+
+    .node-header {
+      padding: 0.3rem 0.45rem;
+      background: linear-gradient(to right, #111827, #020617);
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .drag-handle {
+      cursor: move;
+      font-size: 0.9rem;
+      color: #6b7280;
+      user-select: none;
+    }
+    .collapse-btn {
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      cursor: pointer;
+      font-size: 0.75rem;
+      padding: 0;
+      width: 18px;
+    }
+    .collapse-btn:hover {
+      color: #e5e7eb;
+    }
+    .node-title-input {
+      flex: 1;
+      border-radius: 4px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      padding: 0.18rem 0.3rem;
+    }
+    .node-id {
+      font-size: 0.7rem;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+    .node-delete-btn {
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 0 0.2rem;
+    }
+    .node-delete-btn:hover {
+      color: #f87171;
+    }
+
+    .node-body {
+      padding: 0.35rem 0.45rem;
+      border-bottom: 1px solid #1f2937;
+    }
+    .node-body textarea {
+      width: 100%;
+      min-height: 80px;
+      resize: none;
+      border-radius: 6px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.35rem;
+      overflow: hidden;
+    }
+
+    .node-choices {
+      padding: 0.35rem 0.45rem 0.4rem;
+      background: #020617;
+    }
+    .node-choices-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.25rem;
+    }
+    .node-choices-header span {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+    .node-choices-header button {
+      padding: 0.15rem 0.5rem;
+      font-size: 0.7rem;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: #e5e7eb;
+      cursor: pointer;
+    }
+    .node-choices-header button:hover {
+      background: #111827;
+    }
+
+    .choice-row {
+      border-radius: 6px;
+      border: 1px solid #1f2937;
+      padding: 0.25rem 0.3rem;
+      margin-top: 0.25rem;
+      background: #020617;
+    }
+    .choice-row input[type="text"] {
+      width: 100%;
+      border-radius: 4px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.3rem;
+      margin-bottom: 0.2rem;
+    }
+    .choice-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .choice-meta small {
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+    .choice-buttons {
+      display: flex;
+      gap: 0.25rem;
+    }
+    .choice-buttons button {
+      padding: 0.15rem 0.4rem;
+      font-size: 0.7rem;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: #e5e7eb;
+      cursor: pointer;
+    }
+    .choice-buttons button:hover {
+      background: #111827;
+    }
+
+    .conn-path {
+      fill: none;
+      stroke-width: 2;
+      opacity: 0.9;
+    }
+
+    #playOverlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      color: #f9fafb;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+    #playInner {
+      max-width: 700px;
+      width: 100%;
+      padding: 2rem 1.5rem;
+    }
+    #playTitle {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 0.75rem;
+    }
+    #playPassageTitle {
+      font-size: 1.4rem;
+      margin-bottom: 0.5rem;
+    }
+    #playPassageText {
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+      white-space: pre-wrap;
+    }
+    #playChoices {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .playChoiceBtn {
+      padding: 0.6rem 1rem;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: #f9fafb;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .playChoiceBtn:hover {
+      background: #111827;
+    }
+    #playStatus {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    #closePlayBtn {
+      position: fixed;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      background: #111827;
+      color: #f9fafb;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    #closePlayBtn:hover {
+      background: #1f2937;
+    }
+
+    @media print {
+      header, #mapPanel, #playOverlay {
+        display: none !important;
       }
     }
   </style>
 </head>
 <body>
-  <div class="book-wrapper">
-    <div class="book">
-      <!-- Venstre side – selve historien -->
-      <div class="page" id="leftPage">
-        <div class="book-title" id="bookTitle">Den hemmelige skov</div>
-        <div class="section-id" id="sectionIdLabel"></div>
-        <h1 class="page-title" id="sectionTitle"></h1>
-        <div class="page-text" id="sectionText"></div>
-      </div>
+  <header>
+    <div>
+      Bogens titel:
+      <input id="bookTitle" type="text" placeholder="Skriv bogens navn her…" />
+    </div>
+    <button id="addPassageBtn">+ Nyt afsnit</button>
+    <button id="collapseAllBtn">Minimér alle</button>
+    <button id="autoLayoutBtn">Arrangér automatisk (Twine-layout)</button>
+    <button id="loadSampleBtn">Indlæs test-historie</button>
+    <button id="playBtn">Spil min bog</button>
+    <button id="pdfBtn">Lav PDF-bog</button>
+  </header>
 
-      <!-- Højre side – valg + info -->
-      <div class="page" id="rightPage">
-        <h2 class="meta-heading">Mulige forrige afsnit</h2>
-        <div class="from-list" id="fromList"></div>
-
-        <h2 class="meta-heading">Valg fra dette afsnit</h2>
-        <ul class="choices-list" id="choicesList"></ul>
-
-        <div id="noChoicesMessage" class="no-choices" style="display:none;">
-          Dette er en blindgyde – her slutter historien, med mindre du går tilbage.
+  <main>
+    <section id="mapPanel">
+      <div id="mapHeader">
+        <h2>Kort over afsnit</h2>
+        <div class="mapHeader-right">
+          <div id="zoomControls">
+            <button id="zoomOutBtn">-</button>
+            <span id="zoomLabel">100%</span>
+            <button id="zoomInBtn">+</button>
+          </div>
+          <button id="addPassageBtnTop">+ Nyt afsnit</button>
         </div>
       </div>
-    </div>
+      <div id="mapContainer">
+        <div id="mapInner">
+          <div id="columnLabels"></div>
+          <svg id="mapSvg"></svg>
+          <div id="nodesLayer"></div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-    <!-- Kontrol-linje i bunden -->
-    <div class="controls">
-      <div class="controls-left">
-        <button class="nav-btn" id="backButton">◀ Tilbage</button>
-        <span class="info-pill" id="historyInfo">Historik: start</span>
-      </div>
-      <div class="controls-right">
-        <span class="page-number" id="pageNumberLabel">Afsnit: 1</span>
-      </div>
+  <div id="playOverlay">
+    <div id="playInner">
+      <div id="playTitle"></div>
+      <div id="playPassageTitle"></div>
+      <div id="playPassageText"></div>
+      <div id="playChoices"></div>
+      <div id="playStatus"></div>
     </div>
+    <button id="closePlayBtn">Tilbage til editor</button>
   </div>
 
   <script>
-    // Enkel test-historie med metadata
-    const story = {
-      "1": {
-        id: "1",
-        title: "Kapitel 1: En stille morgen",
-        text:
-          "Du sidder ved køkkenbordet og kigger ud på skoven bag huset.\n" +
-          "Solen er knap stået op, og duggen glimter i græsset.\n\n" +
-          "Du har hele dagen foran dig og ingen planer. Måske er det i dag, du endelig går på opdagelse?",
-        from: [],
-        choices: [
-          {
-            text: "Du tager jakke på og går mod skoven.",
-            target: "2",
-            type: "forward"
-          },
-          {
-            text: "Du bliver hjemme og sætter dig med en bog.",
-            target: "3",
-            type: "deadend"
-          }
-        ]
-      },
-      "2": {
-        id: "2",
-        title: "Kapitel 2: Stien ind i mørket",
-        text:
-          "Skoven virker tættere, end du husker den.\n" +
-          "Grenene flettes sammen over dit hoved, og lyden af byen forsvinder bag dig.\n\n" +
-          "Lidt længere fremme deler stien sig i to.",
-        from: ["1"],
-        choices: [
-          {
-            text: "Du tager den smalle sti til venstre.",
-            target: "4",
-            type: "forward"
-          },
-          {
-            text: "Du vender om og går tilbage mod huset.",
-            target: "1",
-            type: "back"
-          }
-        ]
-      },
-      "3": {
-        id: "3",
-        title: "Kapitel 3: En rolig formiddag",
-        text:
-          "Du laver en kop te og finder din yndlingsbog frem.\n" +
-          "Timerne flyver afsted, mens du læser.\n\n" +
-          "Historien i bogen er god, men du kan ikke lade være med at tænke på skoven.",
-        from: ["1"],
-        choices: [] // blindgyde
-      },
-      "4": {
-        id: "4",
-        title: "Kapitel 4: Den skjulte lysning",
-        text:
-          "Den smalle sti snor sig mellem træerne og ender i en lysning.\n" +
-          "Midt i lysningen står en gammel sten med mærkelige tegn.\n\n" +
-          "Du føler, at dit valg her kan ændre resten af historien.",
-        from: ["2"],
-        choices: [
-          {
-            text: "Du rører ved stenen og hvisker dit navn.",
-            target: "5",
-            type: "forward"
-          },
-          {
-            text: "Du bliver nervøs og skynder dig tilbage ad stien.",
-            target: "2",
-            type: "back"
-          }
-        ]
-      },
-      "5": {
-        id: "5",
-        title: "Kapitel 5: Noget vågner",
-        text:
-          "Stenen bliver varm under din hånd, og skoven bliver helt stille.\n" +
-          "Et svagt lys begynder at gløde i rillerne på stenen.\n\n" +
-          "Du ved, at der ikke er nogen vej tilbage til den helt almindelige hverdag nu.",
-        from: ["4"],
-        choices: [] // bevidst blindgyde i test-historien
+    const NODE_COLORS = [
+      '#f97316', '#22c55e', '#3b82f6',
+      '#ec4899', '#a855f7', '#eab308', '#06b6d4'
+    ];
+
+    const GRID_X = 260;
+    const GRID_Y = 220;
+
+    let passages = [];
+    let activePassageId = null;
+    let nextPassageId = 1;
+    let nextChoiceId = 1;
+    let waitingTarget = null;
+    let dragState = null;
+    let zoom = 1;
+
+    let playCurrentPassageId = null;
+    let allCollapsed = false;
+
+    const bookTitleInput = document.getElementById('bookTitle');
+    const mapContainer = document.getElementById('mapContainer');
+    const mapInner = document.getElementById('mapInner');
+    const mapSvg = document.getElementById('mapSvg');
+    const nodesLayer = document.getElementById('nodesLayer');
+    const zoomLabel = document.getElementById('zoomLabel');
+    const columnLabels = document.getElementById('columnLabels');
+    const collapseAllBtn = document.getElementById('collapseAllBtn');
+
+    const playOverlay = document.getElementById('playOverlay');
+    const playTitle = document.getElementById('playTitle');
+    const playPassageTitle = document.getElementById('playPassageTitle');
+    const playPassageText = document.getElementById('playPassageText');
+    const playChoices = document.getElementById('playChoices');
+    const playStatus = document.getElementById('playStatus');
+
+    function updateCollapseButtonLabel() {
+      collapseAllBtn.textContent = allCollapsed ? 'Maksimér alle' : 'Minimér alle';
+    }
+
+    function formatList(arr) {
+      const sorted = Array.from(arr).sort((a, b) => a - b);
+      if (sorted.length === 0) return '';
+      if (sorted.length === 1) return '' + sorted[0];
+      if (sorted.length === 2) return sorted[0] + ' og ' + sorted[1];
+      return sorted.slice(0, -1).join(', ') + ' og ' + sorted[sorted.length - 1];
+    }
+
+    function isOccupied(gx, gy, ignoreId = null) {
+      return passages.some(p => p.id !== ignoreId && p.gridX === gx && p.gridY === gy);
+    }
+
+    function findNearestFreeRow(gx, gy, ignoreId = null) {
+      const maxRows = 100;
+      if (!isOccupied(gx, gy, ignoreId)) return gy;
+      for (let d = 1; d < maxRows; d++) {
+        if (!isOccupied(gx, gy + d, ignoreId)) return gy + d;
+        if (gy - d >= 0 && !isOccupied(gx, gy - d, ignoreId)) return gy - d;
       }
-    };
+      return gy;
+    }
 
-    const bookTitleEl = document.getElementById("bookTitle");
-    const sectionIdLabelEl = document.getElementById("sectionIdLabel");
-    const sectionTitleEl = document.getElementById("sectionTitle");
-    const sectionTextEl = document.getElementById("sectionText");
-    const fromListEl = document.getElementById("fromList");
-    const choicesListEl = document.getElementById("choicesList");
-    const noChoicesMessageEl = document.getElementById("noChoicesMessage");
-    const backButtonEl = document.getElementById("backButton");
-    const pageNumberLabelEl = document.getElementById("pageNumberLabel");
-    const historyInfoEl = document.getElementById("historyInfo");
+    function createPassage() {
+      const index = passages.length;
+      const color = NODE_COLORS[(nextPassageId - 1) % NODE_COLORS.length];
 
-    let currentId = "1";
-    const historyStack = ["1"];
+      let gx = 0, gy = index;
+      gy = findNearestFreeRow(gx, gy);
 
-    function renderSection(id) {
-      const node = story[id];
+      const newPassage = {
+        id: nextPassageId++,
+        title: index === 0 ? 'Start' : 'Afsnit ' + (index + 1),
+        text: '',
+        gridX: gx,
+        gridY: gy,
+        choices: [],
+        color,
+        collapsed: false
+      };
+      passages.push(newPassage);
+      activePassageId = newPassage.id;
+      waitingTarget = null;
+      allCollapsed = false;
+      updateCollapseButtonLabel();
+      renderMap();
+    }
+
+    function deletePassage(id) {
+      if (!confirm('Vil du slette dette afsnit?')) return;
+      passages = passages.filter(p => p.id !== id);
+      passages.forEach(p => {
+        p.choices = p.choices.filter(c => c.targetId !== id);
+      });
+      if (activePassageId === id) {
+        activePassageId = passages.length ? passages[0].id : null;
+      }
+      if (waitingTarget && waitingTarget.passageId === id) {
+        waitingTarget = null;
+      }
+      renderMap();
+    }
+
+    function setActivePassage(id) {
+      activePassageId = id;
+      waitingTarget = null;
+      renderMap();
+    }
+
+    function autoSizeTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = (el.scrollHeight + 4) + 'px';
+    }
+
+    function renderMap() {
+      nodesLayer.innerHTML = '';
+      mapSvg.innerHTML = '';
+
+      passages.forEach(p => {
+        const node = document.createElement('div');
+        node.className = 'node';
+        if (p.collapsed) node.classList.add('collapsed');
+        node.dataset.id = p.id;
+        node.style.left = (p.gridX * GRID_X + 20) + 'px';
+        node.style.top = (p.gridY * GRID_Y + 20) + 'px';
+        node.style.borderColor = p.color || '#4b5563';
+
+        if (p.id === activePassageId) node.classList.add('active');
+        if (waitingTarget && waitingTarget.passageId === p.id) node.classList.add('waitTargetSource');
+
+        node.addEventListener('click', (e) => {
+          const tag = e.target.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+          const clickedId = p.id;
+          if (waitingTarget) {
+            const src = passages.find(pp => pp.id === waitingTarget.passageId);
+            if (src) {
+              const choice = src.choices.find(c => c.id === waitingTarget.choiceId);
+              if (choice) choice.targetId = clickedId;
+            }
+            waitingTarget = null;
+            renderMap();
+          } else {
+            if (dragState && dragState.moved) return;
+            setActivePassage(clickedId);
+          }
+        });
+
+        const header = document.createElement('div');
+        header.className = 'node-header';
+
+        const dragHandle = document.createElement('div');
+        dragHandle.className = 'drag-handle';
+        dragHandle.textContent = '⋮⋮';
+        dragHandle.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          startDrag(p.id, e);
+        });
+
+        const collapseBtn = document.createElement('button');
+        collapseBtn.className = 'collapse-btn';
+        collapseBtn.title = 'Fold tekst sammen/ud';
+        collapseBtn.textContent = p.collapsed ? '▸' : '▾';
+        collapseBtn.onclick = (e) => {
+          e.stopPropagation();
+          p.collapsed = !p.collapsed;
+          renderMap();
+        };
+
+        const titleInput = document.createElement('input');
+        titleInput.className = 'node-title-input';
+        titleInput.type = 'text';
+        titleInput.value = p.title;
+        titleInput.oninput = () => {
+          p.title = titleInput.value;
+          renderConnections();
+        };
+        titleInput.addEventListener('click', e => e.stopPropagation());
+
+        const idDiv = document.createElement('div');
+        idDiv.className = 'node-id';
+        idDiv.textContent = '#' + p.id;
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'node-delete-btn';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Slet afsnit';
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          deletePassage(p.id);
+        };
+
+        header.appendChild(dragHandle);
+        header.appendChild(collapseBtn);
+        header.appendChild(titleInput);
+        header.appendChild(idDiv);
+        header.appendChild(delBtn);
+
+        const body = document.createElement('div');
+        body.className = 'node-body';
+        const textArea = document.createElement('textarea');
+        textArea.value = p.text;
+        autoSizeTextarea(textArea);
+        textArea.oninput = () => {
+          p.text = textArea.value;
+          autoSizeTextarea(textArea);
+          layoutColumnsNoOverlap();
+        };
+        textArea.addEventListener('click', e => e.stopPropagation());
+        body.appendChild(textArea);
+
+        const choicesDiv = document.createElement('div');
+        choicesDiv.className = 'node-choices';
+
+        const choicesHeader = document.createElement('div');
+        choicesHeader.className = 'node-choices-header';
+        const chSpan = document.createElement('span');
+        chSpan.textContent = p.choices.length ? p.choices.length + ' valg' : 'Ingen valg endnu';
+        const addChoiceBtn = document.createElement('button');
+        addChoiceBtn.textContent = '+ valg';
+        addChoiceBtn.onclick = (e) => {
+          e.stopPropagation();
+          p.choices.push({ id: nextChoiceId++, text: '', targetId: null });
+          renderMap();
+        };
+        choicesHeader.appendChild(chSpan);
+        choicesHeader.appendChild(addChoiceBtn);
+        choicesDiv.appendChild(choicesHeader);
+
+        p.choices.forEach(choice => {
+          const row = document.createElement('div');
+          row.className = 'choice-row';
+
+          const choiceText = document.createElement('input');
+          choiceText.type = 'text';
+          choiceText.placeholder = 'Valg-tekst';
+          choiceText.value = choice.text;
+          choiceText.oninput = () => { choice.text = choiceText.value; };
+          choiceText.addEventListener('click', e => e.stopPropagation());
+
+          const meta = document.createElement('div');
+          meta.className = 'choice-meta';
+
+          const targetLabel = document.createElement('small');
+          const targetPassage = passages.find(pp => pp.id === choice.targetId);
+          targetLabel.textContent = 'Mål: ' + (targetPassage ? targetPassage.title : '(ingen valgt)');
+
+          const btns = document.createElement('div');
+          btns.className = 'choice-buttons';
+
+          const selectBtn = document.createElement('button');
+          selectBtn.textContent = 'Vælg mål på kortet';
+          selectBtn.onclick = (e) => {
+            e.stopPropagation();
+            waitingTarget = { passageId: p.id, choiceId: choice.id };
+            alert('Klik nu på den boks på kortet, som valget skal føre til.');
+          };
+
+          const delChoiceBtn = document.createElement('button');
+          delChoiceBtn.textContent = 'Slet';
+          delChoiceBtn.onclick = (e) => {
+            e.stopPropagation();
+            p.choices = p.choices.filter(c => c.id !== choice.id);
+            if (waitingTarget && waitingTarget.choiceId === choice.id) waitingTarget = null;
+            renderMap();
+          };
+
+          btns.appendChild(selectBtn);
+          btns.appendChild(delChoiceBtn);
+
+          meta.appendChild(targetLabel);
+          meta.appendChild(btns);
+
+          row.appendChild(choiceText);
+          row.appendChild(meta);
+          choicesDiv.appendChild(row);
+        });
+
+        node.appendChild(header);
+        node.appendChild(body);
+        node.appendChild(choicesDiv);
+        nodesLayer.appendChild(node);
+      });
+
+      updateColumnLabels();
+      layoutColumnsNoOverlap();
+    }
+
+    function layoutColumnsNoOverlap() {
+      const nodes = Array.from(nodesLayer.querySelectorAll('.node'));
+      const byCol = new Map();
+
+      nodes.forEach(node => {
+        const id = Number(node.dataset.id);
+        const p = passages.find(pp => pp.id === id);
+        if (!p) return;
+        const col = p.gridX || 0;
+        if (!byCol.has(col)) byCol.set(col, []);
+        byCol.get(col).push({ node, passage: p });
+      });
+
+      byCol.forEach(list => {
+        list.sort((a, b) => (a.passage.gridY || 0) - (b.passage.gridY || 0));
+        let y = 20;
+        list.forEach(item => {
+          const rect = item.node.getBoundingClientRect();
+          const h = rect.height / zoom;
+          item.node.style.top = y + 'px';
+          item.passage.gridY = (y - 20) / GRID_Y;
+          y += h + 20;
+        });
+      });
+
+      renderConnections();
+    }
+
+    function updateColumnLabels() {
+      columnLabels.innerHTML = '';
+      if (!passages.length) return;
+      const usedCols = new Set(passages.map(p => p.gridX));
+      usedCols.forEach(col => {
+        const label = document.createElement('div');
+        label.className = 'column-label';
+        label.style.left = (col * GRID_X + 20 + 105) + 'px';
+        label.textContent = 'Kolonne ' + (col + 1);
+        columnLabels.appendChild(label);
+      });
+    }
+
+    function startDrag(passageId, e) {
+      const node = nodesLayer.querySelector('.node[data-id="' + passageId + '"]');
       if (!node) return;
 
-      currentId = id;
+      const nodeRect = node.getBoundingClientRect();
 
-      // Venstre side (historien)
-      sectionIdLabelEl.textContent = "Afsnit " + node.id;
-      sectionTitleEl.textContent = node.title || "";
-      sectionTextEl.textContent = node.text || "";
+      dragState = {
+        passageId,
+        offsetX: e.clientX - nodeRect.left,
+        offsetY: e.clientY - nodeRect.top,
+        startX: e.clientX,
+        startY: e.clientY,
+        moved: false
+      };
 
-      // Højre side – fra hvilke afsnit kan man komme hertil
-      if (node.from && node.from.length > 0) {
-        const list = node.from.map(fid => "afsnit " + fid).join(", ");
-        fromListEl.textContent = "Man kan komme til dette afsnit fra: " + list + ".";
-      } else {
-        fromListEl.textContent = "Dette afsnit er starten på historien.";
+      document.addEventListener('mousemove', onDragMove);
+      document.addEventListener('mouseup', endDrag);
+    }
+
+    function onDragMove(e) {
+      if (!dragState) return;
+
+      const passage = passages.find(p => p.id === dragState.passageId);
+      if (!passage) return;
+
+      const containerRect = mapContainer.getBoundingClientRect();
+
+      let rawX = (e.clientX - containerRect.left - dragState.offsetX) / zoom;
+      let rawY = (e.clientY - containerRect.top - dragState.offsetY) / zoom;
+
+      rawX = Math.max(0, rawX);
+      rawY = Math.max(0, rawY);
+
+      const gx = Math.round((rawX - 20) / GRID_X);
+      const gy = Math.round((rawY - 20) / GRID_Y);
+
+      const node = nodesLayer.querySelector('.node[data-id="' + passage.id + '"]');
+      if (node) {
+        node.style.left = (gx * GRID_X + 20) + 'px';
+        node.style.top = (gy * GRID_Y + 20) + 'px';
       }
 
-      // Valg fra dette afsnit
-      choicesListEl.innerHTML = "";
-      if (node.choices && node.choices.length > 0) {
-        noChoicesMessageEl.style.display = "none";
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragState.moved = true;
+    }
 
-        node.choices.forEach(choice => {
-          const li = document.createElement("li");
+    function endDrag() {
+      if (dragState) {
+        const passage = passages.find(p => p.id === dragState.passageId);
+        if (passage) {
+          const node = nodesLayer.querySelector('.node[data-id="' + passage.id + '"]');
+          if (node) {
+            const left = parseFloat(node.style.left) - 20;
+            const top = parseFloat(node.style.top) - 20;
+            let gx = Math.round(left / GRID_X);
+            let gy = Math.round(top / GRID_Y);
+            if (gx < 0) gx = 0;
+            if (gy < 0) gy = 0;
+            gy = findNearestFreeRow(gx, gy, passage.id);
+            passage.gridX = gx;
+            passage.gridY = gy;
+          }
+        }
+      }
+      document.removeEventListener('mousemove', onDragMove);
+      document.removeEventListener('mouseup', endDrag);
+      dragState = null;
+      updateColumnLabels();
+      renderMap();
+    }
 
-          const btn = document.createElement("button");
-          btn.className = "choice-btn";
+    function renderConnections() {
+      mapSvg.innerHTML = '';
+      const width = mapInner.offsetWidth;
+      const height = mapInner.offsetHeight;
+      mapSvg.setAttribute('width', width);
+      mapSvg.setAttribute('height', height);
 
-          const spanText = document.createElement("span");
-          spanText.textContent = choice.text;
+      const nodeRects = new Map();
+      passages.forEach(p => {
+        const node = nodesLayer.querySelector('.node[data-id="' + p.id + '"]');
+        if (!node) return;
+        const rect = node.getBoundingClientRect();
+        const w = rect.width / zoom;
+        const h = rect.height / zoom;
+        const x = parseFloat(node.style.left);
+        const y = parseFloat(node.style.top);
+        nodeRects.set(p.id, { x, y, w, h });
+      });
 
-          const rightWrapper = document.createElement("span");
-          rightWrapper.style.display = "flex";
-          rightWrapper.style.alignItems = "center";
+      const maxY = Math.max(
+        ...Array.from(nodeRects.values()).map(r => r.y + r.h),
+        600
+      );
 
-          const targetSpan = document.createElement("span");
-          targetSpan.className = "choice-target";
-          targetSpan.textContent = "→ afsnit " + choice.target;
+      passages.forEach(src => {
+        const srcRect = nodeRects.get(src.id);
+        if (!srcRect) return;
+        const sx = srcRect.x + srcRect.w;
+        const sy = srcRect.y + srcRect.h / 2;
 
-          rightWrapper.appendChild(targetSpan);
+        src.choices.forEach(choice => {
+          if (!choice.targetId) return;
+          const tgtRect = nodeRects.get(choice.targetId);
+          if (!tgtRect) return;
 
-          if (choice.type) {
-            const tag = document.createElement("span");
-            tag.className = "choice-tag";
+          const targetPassage = passages.find(p => p.id === choice.targetId);
+          const tx = tgtRect.x;
+          const ty = tgtRect.y + tgtRect.h / 2;
 
-            if (choice.type === "deadend") {
-              tag.textContent = "BLINDGYDE";
-            } else if (choice.type === "back") {
-              tag.textContent = "TILBAGE";
-            } else if (choice.type === "forward") {
-              tag.textContent = "FREM";
+          let d;
+          if (Math.abs(src.gridX - targetPassage.gridX) <= 1) {
+            const midX = (sx + tx) / 2;
+            d = `M ${sx} ${sy} C ${midX} ${sy}, ${midX} ${ty}, ${tx} ${ty}`;
+          } else {
+            if (tx > sx) {
+              const midY = maxY + 60;
+              d = `M ${sx} ${sy} C ${sx} ${midY}, ${tx} ${midY}, ${tx} ${ty}`;
             } else {
-              tag.textContent = choice.type.toUpperCase();
+              const midY = 40;
+              d = `M ${sx} ${sy} C ${sx} ${midY}, ${tx} ${midY}, ${tx} ${ty}`;
             }
-
-            rightWrapper.appendChild(tag);
           }
 
-          btn.appendChild(spanText);
-          btn.appendChild(rightWrapper);
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', d);
+          path.setAttribute('class', 'conn-path');
+          path.setAttribute('stroke', src.color || '#4b5563');
+          mapSvg.appendChild(path);
+        });
+      });
+    }
 
-          btn.addEventListener("click", () => {
-            goToSection(choice.target);
-          });
+    function applyZoom() {
+      mapInner.style.transform = 'scale(' + zoom + ')';
+      zoomLabel.textContent = Math.round(zoom * 100) + '%';
+      renderConnections();
+    }
 
-          li.appendChild(btn);
-          choicesListEl.appendChild(li);
+    function zoomIn() {
+      zoom = Math.min(2.5, zoom + 0.1);
+      applyZoom();
+    }
+
+    function zoomOut() {
+      zoom = Math.max(0.4, zoom - 0.1);
+      applyZoom();
+    }
+
+    mapContainer.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      if (e.deltaY > 0) zoomOut(); else zoomIn();
+    }, { passive: false });
+
+    function autoLayout() {
+      if (!passages.length) return;
+      const start = passages.reduce((a, b) => a.id < b.id ? a : b);
+
+      const depth = new Map();
+      depth.set(start.id, 0);
+
+      const queue = [start.id];
+      while (queue.length) {
+        const id = queue.shift();
+        const d = depth.get(id);
+        const p = passages.find(pp => pp.id === id);
+        if (!p) continue;
+        p.choices.forEach(c => {
+          const tid = c.targetId;
+          if (!tid) return;
+          if (!depth.has(tid) || depth.get(tid) > d + 1) {
+            depth.set(tid, d + 1);
+            queue.push(tid);
+          }
+        });
+      }
+
+      let maxDepth = 0;
+      depth.forEach(v => { if (v > maxDepth) maxDepth = v; });
+      passages.forEach(p => {
+        if (!depth.has(p.id)) {
+          maxDepth++;
+          depth.set(p.id, maxDepth);
+        }
+      });
+
+      const byDepth = new Map();
+      passages.forEach(p => {
+        const d = depth.get(p.id) || 0;
+        if (!byDepth.has(d)) byDepth.set(d, []);
+        byDepth.get(d).push(p);
+      });
+
+      byDepth.forEach((list, d) => {
+        list.sort((a, b) => a.id - b.id);
+        let row = 0;
+        list.forEach(p => {
+          p.gridX = d;
+          p.gridY = row++;
+        });
+      });
+
+      renderMap();
+    }
+
+    function openPlayMode() {
+      if (!passages.length) {
+        alert('Der er ingen afsnit at spille.');
+        return;
+      }
+      playCurrentPassageId = passages[0].id;
+      playOverlay.style.display = 'flex';
+      renderPlayPassage();
+    }
+
+    function closePlayMode() {
+      playOverlay.style.display = 'none';
+    }
+
+    function renderPlayPassage() {
+      const p = passages.find(p => p.id === playCurrentPassageId);
+      if (!p) {
+        playPassageTitle.textContent = '';
+        playPassageText.textContent = '';
+        playChoices.innerHTML = '';
+        playStatus.textContent = 'Afsnit findes ikke.';
+        playTitle.textContent = '';
+        return;
+      }
+
+      const title = bookTitleInput.value.trim() || 'Min interaktive bog';
+      if (p.id === passages[0].id) playTitle.textContent = title;
+      else playTitle.textContent = '';
+
+      playPassageTitle.textContent = p.title || ('Afsnit #' + p.id);
+      playPassageText.textContent = p.text || '';
+
+      playChoices.innerHTML = '';
+      if (p.choices && p.choices.length) {
+        p.choices.forEach(choice => {
+          const btn = document.createElement('button');
+          btn.className = 'playChoiceBtn';
+          btn.textContent = choice.text || '(tomt valg)';
+          btn.onclick = () => {
+            if (!choice.targetId) {
+              alert('Dette valg peger ikke på et afsnit endnu.');
+              return;
+            }
+            playCurrentPassageId = choice.targetId;
+            renderPlayPassage();
+          };
+          playChoices.appendChild(btn);
         });
       } else {
-        noChoicesMessageEl.style.display = "block";
+        const span = document.createElement('div');
+        span.style.fontSize = '0.9rem';
+        span.style.color = '#9ca3af';
+        span.textContent = 'Ingen valg i dette afsnit.';
+        playChoices.appendChild(span);
       }
 
-      // Side-/afsnitsnummer
-      pageNumberLabelEl.textContent = "Afsnit: " + node.id;
-
-      // Historik-visning
-      historyInfoEl.textContent = "Historik: " + historyStack.join(" → ");
-
-      // Tilbage-knap
-      backButtonEl.disabled = historyStack.length <= 1;
+      const index = passages.findIndex(x => x.id === p.id);
+      playStatus.textContent = 'Afsnit ' + (index + 1) + ' af ' + passages.length;
     }
 
-    function goToSection(id) {
-      if (!story[id]) return;
-      historyStack.push(id);
-      renderSection(id);
-    }
+    function loadSampleStory() {
+      const sampleTitle = 'Den store test-historie (50 afsnit)';
+      const endings = new Set([8, 12, 16, 20, 25, 30, 35, 40, 45, 48, 50]);
 
-    backButtonEl.addEventListener("click", () => {
-      if (historyStack.length > 1) {
-        historyStack.pop();
-        const previousId = historyStack[historyStack.length - 1];
-        renderSection(previousId);
+      const samplePassages = [];
+      let choiceIdCounter = 1;
+
+      for (let id = 1; id <= 50; id++) {
+        const p = {
+          id,
+          title: id === 1 ? 'Start: En mærkelig morgen' : `Afsnit ${id}`,
+          text: '',
+          gridX: (id - 1) % 10,
+          gridY: Math.floor((id - 1) / 10),
+          choices: [],
+          color: NODE_COLORS[(id - 1) % NODE_COLORS.length],
+          collapsed: false
+        };
+        samplePassages.push(p);
       }
-    });
 
-    // Start
-    renderSection(currentId);
+      // Lav valg (forbindelser)
+      for (let i = 0; i < samplePassages.length; i++) {
+        const p = samplePassages[i];
+        const id = p.id;
+        if (endings.has(id)) continue;
+
+        const targets = [];
+        if (id + 1 <= 50) targets.push(id + 1);
+        if (id + 3 <= 50) targets.push(id + 3);
+        if (targets.length === 0) {
+          const ends = Array.from(endings);
+          targets.push(ends[Math.floor(Math.random() * ends.length)]);
+        }
+
+        targets.forEach(tid => {
+          p.choices.push({
+            id: choiceIdCounter++,
+            text: '',
+            targetId: tid
+          });
+        });
+      }
+
+      // Beregn hvilke afsnit man kan komme FRA
+      const incoming = new Map();
+      samplePassages.forEach(p => incoming.set(p.id, []));
+      samplePassages.forEach(p => {
+        p.choices.forEach(c => {
+          if (incoming.has(c.targetId)) {
+            incoming.get(c.targetId).push(p.id);
+          }
+        });
+      });
+
+      // Sæt tekst i afsnittene
+      samplePassages.forEach(p => {
+        if (p.id === 1) {
+          p.text =
+            'Du vågner som kongerigets hemmelige helt – en lille, modig kat.\n' +
+            'Du starter historien her, så der er ingen tidligere afsnit.\n' +
+            'Denne test-historie bruges kun til at tjekke kortet, print og PDF-bogen.';
+          return;
+        }
+
+        const from = incoming.get(p.id) || [];
+        let fromSentence;
+        if (!from.length) {
+          fromSentence = 'Du er hoppet direkte ind i dette afsnit uden et tydeligt forrige valg.';
+        } else {
+          fromSentence = 'Du kan være kommet hertil fra afsnit ' + formatList(from) + '.';
+        }
+
+        if (endings.has(p.id)) {
+          p.text =
+            'Dette er en af historiens slutninger.\n' +
+            fromSentence + '\n' +
+            'Når du tester print og PDF-bog, kan du se, hvordan slutningerne fordeler sig på siderne.';
+        } else {
+          p.text =
+            'Dette er et mellem-afsnit i test-historien.\n' +
+            fromSentence + '\n' +
+            'Det bruges kun til at teste layout, forbindelser og print.';
+        }
+      });
+
+      // Sæt tekst i valgene
+      samplePassages.forEach(p => {
+        p.choices.forEach(c => {
+          const tid = c.targetId;
+          const isEnd = endings.has(tid);
+          let direction;
+          if (tid > p.id) direction = 'frem i historien';
+          else if (tid < p.id) direction = 'tilbage i historien';
+          else direction = 'rundt i det samme område';
+
+          let text = `Gå til afsnit ${tid}`;
+          if (isEnd) text += ' (slutning / blindgyde)';
+          text += ` – du bevæger dig ${direction}.`;
+          c.text = text;
+        });
+      });
+
+      passages = samplePassages;
+      activePassageId = 1;
+      waitingTarget = null;
+      allCollapsed = false;
+      updateCollapseButtonLabel();
+
+      let maxPassageId = 0;
+      let maxChoiceId = 0;
+      passages.forEach(p => {
+        if (p.id > maxPassageId) maxPassageId = p.id;
+        p.choices.forEach(c => {
+          if (c.id > maxChoiceId) maxChoiceId = c.id;
+        });
+      });
+      nextPassageId = maxPassageId + 1;
+      nextChoiceId = maxChoiceId + 1;
+
+      bookTitleInput.value = sampleTitle;
+      autoLayout();
+    }
+
+    function toggleCollapseAll() {
+      allCollapsed = !allCollapsed;
+      passages.forEach(p => { p.collapsed = allCollapsed; });
+      updateCollapseButtonLabel();
+      renderMap();
+    }
+
+    function generatePdfBook() {
+      if (!passages.length) {
+        alert('Der er ingen afsnit at lave PDF af.');
+        return;
+      }
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('jsPDF kunne ikke indlæses.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+
+      const title = bookTitleInput.value.trim() || 'Min interaktive bog';
+
+      const docTmp = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+      const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+
+      const width = 297;
+      const height = 210;
+      const marginX = 20;
+      const marginY = 15;
+      const contentWidth = width - marginX * 2;
+      const lineHeight = 5;
+      const gutter = 8;
+      const colWidth = (contentWidth - gutter) / 2;
+
+      const sorted = passages.slice().sort((a, b) => a.id - b.id);
+      const first = sorted[0];
+      const others = sorted.slice(1);
+      for (let i = others.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [others[i], others[j]] = [others[j], others[i]];
+      }
+      const sequence = [first, ...others];
+
+      const sectionOrder = new Map();
+      sequence.forEach((p, idx) => {
+        sectionOrder.set(p.id, idx + 1);
+      });
+
+      const mapping = new Map();
+
+      function layout(docInstance, collectMapping) {
+        let currentPage = 1;
+
+        // Titel-side (venstre side i en bog)
+        docInstance.setFont('helvetica', 'bold');
+        docInstance.setFontSize(20);
+        docInstance.text(title, marginX, marginY + 15);
+        docInstance.setFontSize(11);
+        docInstance.text('En vælg-selv-historie', marginX, marginY + 25);
+
+        docInstance.addPage();
+        currentPage++;
+
+        const colX = [marginX, marginX + colWidth + gutter];
+        let col = 0;
+        let y = marginY;
+
+        sequence.forEach(p => {
+          const sectionNo = sectionOrder.get(p.id);
+          const numText = String(sectionNo);
+
+          docInstance.setFont('helvetica', 'bold');
+          docInstance.setFontSize(12);
+          const numWidth = docInstance.getTextWidth(numText);
+
+          const bodyText = p.text || '';
+          docInstance.setFont('helvetica', 'normal');
+          docInstance.setFontSize(11);
+          const bodyLines = docInstance.splitTextToSize(bodyText, colWidth);
+
+          let blockHeight = 0;
+          blockHeight += lineHeight; // nummer
+          blockHeight += lineHeight; // luft
+          blockHeight += bodyLines.length * lineHeight;
+
+          p.choices.forEach(c => {
+            const base = c.text || '';
+            const choiceLines = docInstance.splitTextToSize(base, colWidth);
+            blockHeight += lineHeight; // luft før valg
+            blockHeight += choiceLines.length * lineHeight;
+          });
+
+          function newColumnOrPage() {
+            if (col === 0) {
+              col = 1;
+              y = marginY;
+            } else {
+              docInstance.addPage();
+              currentPage++;
+              col = 0;
+              y = marginY;
+            }
+          }
+
+          if (y + blockHeight > height - marginY) {
+            newColumnOrPage();
+          }
+
+          if (collectMapping) {
+            mapping.set(p.id, { page: currentPage, section: sectionNo });
+          } else {
+            let yPos = y;
+
+            docInstance.setFont('helvetica', 'bold');
+            docInstance.setFontSize(12);
+            const numX = colX[col] + (colWidth - numWidth) / 2;
+            docInstance.text(numText, numX, yPos);
+            yPos += lineHeight * 2;
+
+            docInstance.setFont('helvetica', 'normal');
+            docInstance.setFontSize(11);
+            bodyLines.forEach(line => {
+              docInstance.text(line, colX[col], yPos);
+              yPos += lineHeight;
+            });
+
+            yPos += lineHeight;
+
+            p.choices.forEach(c => {
+              let info = '';
+              const target = mapping.get(c.targetId);
+              if (target) {
+                info = ` (gå til afsnit ${target.section} på side ${target.page})`;
+              }
+              const full = (c.text || '(tomt valg)') + info;
+              const choiceLines = docInstance.splitTextToSize(full, colWidth);
+              choiceLines.forEach(line => {
+                docInstance.text(line, colX[col], yPos);
+                yPos += lineHeight;
+              });
+              yPos += lineHeight * 0.5;
+            });
+          }
+
+          y += blockHeight + 8;
+        });
+
+        const totalPages = docInstance.getNumberOfPages();
+        for (let p = 1; p <= totalPages; p++) {
+          docInstance.setPage(p);
+          const text = String(p);
+          docInstance.setFont('helvetica', 'normal');
+          docInstance.setFontSize(9);
+          const tw = docInstance.getTextWidth(text);
+          docInstance.text(text, width - marginX - tw, height - 10);
+        }
+      }
+
+      layout(docTmp, true);
+      layout(doc, false);
+
+      doc.save(title.replace(/[^\wæøåÆØÅ ]+/g, '') + '.pdf');
+    }
+
+    document.getElementById('addPassageBtn').addEventListener('click', createPassage);
+    document.getElementById('addPassageBtnTop').addEventListener('click', createPassage);
+    document.getElementById('loadSampleBtn').addEventListener('click', loadSampleStory);
+    collapseAllBtn.addEventListener('click', toggleCollapseAll);
+    document.getElementById('autoLayoutBtn').addEventListener('click', autoLayout);
+    document.getElementById('zoomInBtn').addEventListener('click', zoomIn);
+    document.getElementById('zoomOutBtn').addEventListener('click', zoomOut);
+    document.getElementById('playBtn').addEventListener('click', openPlayMode);
+    document.getElementById('closePlayBtn').addEventListener('click', closePlayMode);
+    document.getElementById('pdfBtn').addEventListener('click', generatePdfBook);
+    window.addEventListener('resize', renderConnections);
+
+    updateCollapseButtonLabel();
+    createPassage();
+    applyZoom();
   </script>
 </body>
 </html>
